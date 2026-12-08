@@ -1,0 +1,24 @@
+{
+  "name": "kerjainaja_web",
+  "version": "1.0.0",
+  "description": "- `index.html` — Beranda - `harga.html` — Daftar Harga & Filter Layanan - `pesan.html` — Pemesanan Multi-Step (bisa pilih > 1 layanan) - `cek-status.html` — Cek Status Pesanan (dengan reset otomatis) - `kontak.html` — Hubungi Kami - `admin.html` — Login & Dashboard Admin - `css/styles.css` — Stylesheet bersama - `js/api.js` — Konfigurasi URL Google Apps Script (`APPS_SCRIPT_URL`) - `js/app.js` — Logika interaktif seluruh halaman - `assets/hero-student.jpg` — Ilustrasi halaman beranda - `apps-script/Code.gs` — Backend Google Apps Script untuk Google Sheets & Drive",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kerjainajaofficial/KerjainAjaOfficial.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/kerjainajaofficial/KerjainAjaOfficial/issues"
+  },
+  "homepage": "https://github.com/kerjainajaofficial/KerjainAjaOfficial#readme",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
