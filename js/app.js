@@ -251,6 +251,32 @@ function renderServiceBreakdownList(serviceNameStr) {
 }
 
 // ================= HELPERS =================
+function getOrderPriorityInfo(deadlineStr) {
+  if (!deadlineStr) return { code: 'reguler', label: 'Reguler (≥ 24 Jam)', rate: 0 };
+  const diffHours = (new Date(deadlineStr).getTime() - Date.now()) / 3600000;
+  if (isNaN(diffHours)) return { code: 'reguler', label: 'Reguler (≥ 24 Jam)', rate: 0 };
+  if (diffHours < 12) return { code: 'kilat', label: 'Kilat (< 12 Jam) +50%', rate: 0.5 };
+  if (diffHours < 24) return { code: 'express', label: 'Express (< 24 Jam) +25%', rate: 0.25 };
+  return { code: 'reguler', label: 'Reguler (≥ 24 Jam)', rate: 0 };
+}
+
+function updateDeadlinePriorityPreview(val) {
+  orderDraft.deadline = val;
+  const info = getOrderPriorityInfo(val);
+  const box = document.getElementById('ord-priority-badge');
+  if (!box) return;
+  if (info.code === 'kilat') {
+    box.className = 'rounded-[10px] p-3.5 border border-red-200 bg-red-50 text-xs text-red-800 flex items-center justify-between gap-2';
+    box.innerHTML = '<span><strong>Mode Kilat (&lt; 12 Jam):</strong> Pengerjaan prioritas mendesak.</span><span class="px-2.5 py-1 rounded-full bg-navy text-white font-bold shrink-0">+50%</span>';
+  } else if (info.code === 'express') {
+    box.className = 'rounded-[10px] p-3.5 border border-amber-200 bg-amber-50 text-xs text-amber-800 flex items-center justify-between gap-2';
+    box.innerHTML = '<span><strong>Mode Express (&lt; 24 Jam):</strong> Pengerjaan prioritas cepat.</span><span class="px-2.5 py-1 rounded-full bg-cyanbrand text-white font-bold shrink-0">+25%</span>';
+  } else {
+    box.className = 'rounded-[10px] p-3.5 border border-borderbrand bg-surface text-xs text-navy flex items-center justify-between gap-2';
+    box.innerHTML = '<span><strong>Mode Reguler (&ge; 24 Jam):</strong> Tarif normal tanpa biaya prioritas.</span><span class="px-2.5 py-1 rounded-full bg-white border border-borderbrand font-semibold shrink-0">+0%</span>';
+  }
+}
+
 function formatIDR(num) {
   return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 }
@@ -612,7 +638,10 @@ function renderOrderStep() {
         <h2 class="font-display font-bold text-lg text-navy">Langkah 4: Target Deadline</h2>
         <div>
           <label class="block text-xs font-semibold text-navy mb-1.5">Tanggal & Waktu Target *</label>
-          <input type="datetime-local" id="ord-deadline" min="${minDate}" value="${orderDraft.deadline}" class="w-full px-3.5 py-2.5 rounded-[10px] border border-borderbrand text-sm" />
+          <input type="datetime-local" id="ord-deadline" min="${minDate}" value="${orderDraft.deadline}" oninput="updateDeadlinePriorityPreview(this.value)" class="w-full px-3.5 py-2.5 rounded-[10px] border border-borderbrand text-sm" />
+        </div>
+        <div id="ord-priority-badge" class="rounded-[10px] p-3.5 border border-borderbrand bg-surface text-xs text-slatebrand">
+          Pilih tanggal & jam target untuk melihat kategori kecepatan (Kilat &lt; 12 jam +50%, Express &lt; 24 jam +25%, Reguler &ge; 24 jam).
         </div>
         <div class="bg-amber-50 border border-amber-200 rounded-[10px] p-3.5 flex items-start gap-2.5 text-xs text-amber-800">
           <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
@@ -644,7 +673,9 @@ function renderOrderStep() {
       </div>
     `;
   } else if (orderStep === 6) {
-    const est = totalEst;
+    const prioInfo = getOrderPriorityInfo(orderDraft.deadline);
+    const prioFee = Math.round(totalEst * prioInfo.rate);
+    const est = totalEst + prioFee;
     const selectedListHtml = orderDraft.items.map(it => {
       const s = activeServices.find(x => x.id === it.serviceId);
       if (!s) return '';
@@ -661,6 +692,7 @@ function renderOrderStep() {
           <div class="flex justify-between gap-2"><span class="text-slatebrand">Pelanggan</span><span class="font-semibold text-navy text-right">${orderDraft.name} (${orderDraft.whatsapp})</span></div>
           <div class="flex justify-between gap-2"><span class="text-slatebrand">Topik</span><span class="font-semibold text-navy text-right">${orderDraft.title} (${orderDraft.level})</span></div>
           <div class="flex justify-between gap-2"><span class="text-slatebrand">Target Deadline</span><span class="font-semibold text-navy text-right">${orderDraft.deadline.replace('T', ' ')}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slatebrand">Kecepatan Layanan</span><span class="font-semibold text-navy text-right">${prioInfo.label}${prioFee > 0 ? ' (' + formatIDR(prioFee) + ')' : ''}</span></div>
           <div class="flex justify-between gap-2"><span class="text-slatebrand">Dokumen</span><span class="font-semibold text-navy text-right">${orderDraft.fileName || 'Tidak ada file'}</span></div>
           <div class="border-t border-borderbrand pt-2.5 flex justify-between gap-2">
             <span class="font-semibold text-navy">Perkiraan Biaya Awal</span>
@@ -743,7 +775,9 @@ async function submitNewOrder() {
   }).filter(Boolean);
   const serviceIds = selectedDetails.map(d => d.service.id).join(', ');
   const serviceNames = selectedDetails.map(d => `${d.service.name} (${d.quantity}x)`).join(', ');
-  const est = selectedDetails.reduce((sum, d) => sum + d.service.basePrice * d.quantity, 0);
+  const baseEst = selectedDetails.reduce((sum, d) => sum + d.service.basePrice * d.quantity, 0);
+  const prioInfo = getOrderPriorityInfo(orderDraft.deadline);
+  const est = Math.round(baseEst * (1 + prioInfo.rate));
 
   let randomCode = 'KA-' + Math.random().toString(36).substring(2, 8).toUpperCase();
   if (IS_LIVE_API) {
