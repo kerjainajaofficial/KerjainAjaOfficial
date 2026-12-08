@@ -19,8 +19,8 @@ h1, h2, h3, h4, .font-display {
 }
 
 @page {
-size: 148mm 185mm;
-margin: 8mm;
+size: A5 portrait;
+margin: 0mm;
 }
 @media print {
 * {
@@ -61,7 +61,9 @@ overflow: visible !important;
 }
 #print-invoice-area {
 border: none !important;
+border-radius: 0 !important;
 padding: 0 !important;
+width: 100% !important;
 page-break-inside: avoid !important;
 break-inside: avoid !important;
 }

@@ -1903,9 +1903,9 @@ function openInvoicePreviewModal(invoiceId) {
                 return `
                   <tr>
                     <td class="px-3 py-2.5 font-medium text-navy">${it.name}</td>
-                    <td class="px-3 py-2.5 text-right text-slatebrand">${formatIDR(unitP)}</td>
+                    <td class="px-3 py-2.5 text-right text-slatebrand whitespace-nowrap">${formatIDR(unitP)}</td>
                     <td class="px-2.5 py-2.5 text-center text-navy">${it.qty}</td>
-                    <td class="px-3 py-2.5 text-right font-semibold text-navy">${formatIDR(it.itemTotal)}</td>
+                    <td class="px-3 py-2.5 text-right font-semibold text-navy whitespace-nowrap">${formatIDR(it.itemTotal)}</td>
                   </tr>
                 `;
               }).join('') : `
@@ -1952,7 +1952,7 @@ function openInvoicePreviewModal(invoiceId) {
         <div class="pt-1 flex justify-end">
           <div class="text-right text-xs text-navy">
             <p>Ttd,</p>
-            <div class="h-10"></div>
+            <div class="h-8"></div>
             <p class="font-bold">Admin KerjainAja</p>
           </div>
         </div>
