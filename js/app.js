@@ -971,9 +971,9 @@ function openQrisPaymentModal(orderId, amount) {
       </div>
 
       <div class="border border-borderbrand rounded-[12px] p-4 bg-white text-center space-y-2">
-        <img src="assets/qris.jpeg" alt="Kode QRIS KerjainAja" onerror="this.classList.add('hidden'); document.getElementById('qris-fallback').classList.remove('hidden');" class="max-w-[240px] w-full mx-auto rounded-[10px] border border-borderbrand" />
+        <img src="assets/qris.png" alt="Kode QRIS KerjainAja" onerror="this.classList.add('hidden'); document.getElementById('qris-fallback').classList.remove('hidden');" class="max-w-[240px] w-full mx-auto rounded-[10px] border border-borderbrand" />
         <div id="qris-fallback" class="hidden py-6 px-4 bg-surface rounded-[10px] text-xs text-slatebrand">
-          Gambar QRIS belum ditemukan. Pastikan file QRIS Anda diletakkan di <code>assets/qris.jpeg</code>.
+          Gambar QRIS belum ditemukan. Pastikan file QRIS Anda diletakkan di <code>assets/qris.png</code>.
         </div>
         <p class="text-[11px] text-slatebrand">Scan QRIS di atas melalui aplikasi m-Banking atau e-Wallet sesuai nominal.</p>
       </div>
@@ -1812,40 +1812,149 @@ function renderAdminInvoices(container) {
   `;
 }
 
+function terbilangIDR(angka) {
+  const n = Math.floor(Math.abs(Number(angka || 0)));
+  if (n === 0) return 'Nol Rupiah';
+  const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+  function convert(x) {
+    if (x < 12) return satuan[x];
+    if (x < 20) return convert(x - 10) + ' Belas';
+    if (x < 100) return convert(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + convert(x % 10) : '');
+    if (x < 200) return 'Seratus' + (x - 100 ? ' ' + convert(x - 100) : '');
+    if (x < 1000) return convert(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + convert(x % 100) : '');
+    if (x < 2000) return 'Seribu' + (x - 1000 ? ' ' + convert(x - 1000) : '');
+    if (x < 1000000) return convert(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + convert(x % 1000) : '');
+    if (x < 1000000000) return convert(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + convert(x % 1000000) : '');
+    return convert(Math.floor(x / 1000000000)) + ' Miliar' + (x % 1000000000 ? ' ' + convert(x % 1000000000) : '');
+  }
+  return convert(n).replace(/\s+/g, ' ').trim() + ' Rupiah';
+}
+
 function openInvoicePreviewModal(invoiceId) {
   const inv = INVOICES.find(i => i.invoiceId === invoiceId);
   if (!inv) return;
+  const ord = ORDERS.find(x => x.orderId === inv.orderId) || {};
+  const items = parseServiceItems(ord.serviceName || '');
+  const custWa = ord.whatsapp || '-';
+  const custEmail = ord.email || '-';
+  const issuedDate = String(inv.issuedAt || '').slice(0, 10) || '-';
+  const dueDate = String(inv.dueAt || ord.deadline || '').slice(0, 10) || '-';
+  const remaining = Math.max(0, Number(inv.total || 0) - Number(inv.paidAmount || 0));
+
   openModal(`Pratinjau ${inv.invoiceId}`, `
-    <div id="print-invoice-area" class="border border-borderbrand rounded-[12px] p-5 space-y-4 bg-white">
-      <div class="flex justify-between items-start border-b border-borderbrand pb-4">
-        <div>
-          <h4 class="font-display font-bold text-lg text-navy">Kerjain<span class="text-cyanbrand">Aja</span></h4>
-          <p class="text-xs text-slatebrand">Layanan Pendampingan Akademik</p>
+    <div id="print-invoice-area" class="bg-white rounded-[12px] overflow-hidden border border-borderbrand text-navy-text">
+      <!-- Header Navy Diagonal -->
+      <div class="relative overflow-hidden bg-[#0B2559] text-white px-6 py-5 flex items-center justify-between">
+        <div class="absolute right-0 top-0 bottom-0 w-1/2 bg-[#041845] -skew-x-12 translate-x-6"></div>
+        <div class="relative z-10 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-[10px] bg-white/15 border border-white/25 flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#20A4D6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-lg tracking-wide block leading-tight">KERJAINAJA</span>
+            <span class="text-[10px] tracking-wider uppercase text-slate-300">Pendampingan Akademik Etis</span>
+          </div>
         </div>
-        <div class="text-right">
-          <span class="text-xs font-bold text-navy block">${inv.invoiceId}</span>
-          <span class="text-xs text-slatebrand">Terbit: ${String(inv.issuedAt || "").slice(0, 10)}</span>
+        <div class="relative z-10 font-display font-extrabold text-2xl sm:text-3xl tracking-wider">INVOICE</div>
+      </div>
+      <!-- Aksen Strip Biru -->
+      <div class="flex items-center gap-2 pt-2 pr-6">
+        <div class="h-4 w-44 rounded-r-full bg-gradient-to-r from-[#041845] to-[#0E4A86] flex items-center justify-end pr-4 gap-1">
+          <span class="w-1 h-2.5 bg-white/80 -skew-x-12"></span>
+          <span class="w-1 h-2.5 bg-white/80 -skew-x-12"></span>
+          <span class="w-1 h-2.5 bg-white/80 -skew-x-12"></span>
+          <span class="w-1 h-2.5 bg-white/80 -skew-x-12"></span>
+          <span class="w-1 h-2.5 bg-white/80 -skew-x-12"></span>
         </div>
       </div>
-      <div class="text-xs space-y-1">
-        <p><span class="text-slatebrand">Ditagihkan kepada:</span> <strong>${inv.customerName}</strong></p>
-        <p><span class="text-slatebrand">Referensi Pesanan:</span> <strong>${inv.orderId}</strong></p>
-      </div>
-      <div class="bg-surface rounded-[8px] p-3 border border-borderbrand">
-        <span class="text-[11px] font-semibold text-navy block mb-1">Rincian Layanan</span>
-        ${renderServiceBreakdownList((ORDERS.find(x => x.orderId === inv.orderId) || {}).serviceName || '')}
-      </div>
-      <div class="border-t border-b border-borderbrand py-3 space-y-1.5 text-xs">
-        <div class="flex justify-between"><span>Total Tagihan</span><strong>${formatIDR(inv.total)}</strong></div>
-        <div class="flex justify-between"><span>Pembayaran Diterima</span><span>${formatIDR(inv.paidAmount)}</span></div>
-        <div class="flex justify-between text-sm font-bold text-navy pt-1"><span>Sisa Pembayaran</span><span>${formatIDR(inv.total - inv.paidAmount)}</span></div>
-      </div>
-      <p class="text-[11px] text-slatebrand">Instruksi pembayaran: Konfirmasi dan kirim bukti transfer ke WhatsApp resmi admin (085137225921).</p>
-      <div class="pt-4 flex justify-end">
-        <div class="text-right text-xs text-navy">
-          <p>Ttd,</p>
-          <div class="h-10"></div>
-          <p class="font-bold">Admin KerjainAja</p>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <!-- Ditagihkan Kepada & Info Invoice -->
+        <div class="flex flex-col sm:flex-row justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slatebrand block">DITAGIHKAN KEPADA</span>
+            <h4 class="font-display font-extrabold text-base text-[#0B2559] uppercase">${inv.customerName}</h4>
+            <p class="text-xs text-slatebrand">No. WhatsApp: <strong class="text-navy">${custWa}</strong></p>
+            <p class="text-xs text-slatebrand">Email: <strong class="text-navy">${custEmail}</strong></p>
+          </div>
+          <div class="text-xs sm:text-right space-y-1">
+            <p><span class="text-slatebrand">No. Invoice:</span> <strong class="text-[#0B2559]">${inv.invoiceId}</strong></p>
+            <p><span class="text-slatebrand">Kode Pesanan:</span> <strong class="text-[#0B2559]">${inv.orderId}</strong></p>
+            <p><span class="text-slatebrand">Tanggal Terbit:</span> <strong class="text-[#0B2559]">${issuedDate}</strong></p>
+          </div>
+        </div>
+
+        <!-- Tabel Rincian Layanan -->
+        <div class="overflow-x-auto rounded-[8px] border border-slate-300">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-gradient-to-r from-[#041845] to-[#0E4A86] text-white">
+                <th class="text-left px-3 py-2.5 font-semibold">DESKRIPSI LAYANAN</th>
+                <th class="text-right px-3 py-2.5 font-semibold">HARGA SATUAN</th>
+                <th class="text-center px-2.5 py-2.5 font-semibold">JML</th>
+                <th class="text-right px-3 py-2.5 font-semibold">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              ${items.length ? items.map(it => {
+                const unitP = it.qty > 0 ? Math.round(it.itemTotal / it.qty) : it.itemTotal;
+                return `
+                  <tr>
+                    <td class="px-3 py-2.5 font-medium text-navy">${it.name}</td>
+                    <td class="px-3 py-2.5 text-right text-slatebrand">${formatIDR(unitP)}</td>
+                    <td class="px-2.5 py-2.5 text-center text-navy">${it.qty}</td>
+                    <td class="px-3 py-2.5 text-right font-semibold text-navy">${formatIDR(it.itemTotal)}</td>
+                  </tr>
+                `;
+              }).join('') : `
+                <tr>
+                  <td class="px-3 py-2.5 font-medium text-navy">Layanan Akademik (${inv.orderId})</td>
+                  <td class="px-3 py-2.5 text-right text-slatebrand">${formatIDR(inv.total)}</td>
+                  <td class="px-2.5 py-2.5 text-center text-navy">1</td>
+                  <td class="px-3 py-2.5 text-right font-semibold text-navy">${formatIDR(inv.total)}</td>
+                </tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bar Total Tagihan & Terbilang -->
+        <div class="space-y-2">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="px-5 py-2 rounded-full bg-gradient-to-r from-[#041845] to-[#0E4A86] text-white text-xs font-bold text-center shrink-0">
+              Total Tagihan
+            </div>
+            <div class="flex-1 px-5 py-2 rounded-full bg-gradient-to-r from-[#041845] to-[#0E4A86] text-white text-sm font-extrabold flex items-center justify-between">
+              <span class="text-[11px] font-medium text-slate-200">Status: ${inv.status}</span>
+              <span>${formatIDR(inv.total)}</span>
+            </div>
+          </div>
+          <div class="bg-surface rounded-[8px] px-3.5 py-2 border border-borderbrand text-[11px] text-navy flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span><strong>Terbilang:</strong> <em>${terbilangIDR(inv.total)}</em></span>
+            <span class="text-slatebrand">Dibayar: <strong class="text-green-700">${formatIDR(inv.paidAmount)}</strong> &bull; Sisa: <strong class="text-navy">${formatIDR(remaining)}</strong></span>
+          </div>
+        </div>
+
+        <!-- Footer Garis Atas-Bawah & Tanda Tangan -->
+        <div class="border-t-2 border-b-2 border-[#0B2559] py-3 flex flex-col sm:flex-row justify-between gap-2 text-[11px] text-slatebrand">
+          <div>
+            <p><strong class="text-navy">Metode Pembayaran:</strong> QRIS</p>
+            <p><strong class="text-navy">Jatuh Tempo:</strong> ${dueDate}</p>
+          </div>
+          <div class="sm:text-right">
+            <p>Pembayaran merupakan persetujuan atas</p>
+            <p>layanan yang tertera di atas.</p>
+          </div>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <div class="text-right text-xs text-navy">
+            <p>Ttd,</p>
+            <div class="h-10"></div>
+            <p class="font-bold">Admin KerjainAja</p>
+          </div>
         </div>
       </div>
     </div>

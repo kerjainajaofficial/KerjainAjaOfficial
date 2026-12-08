@@ -1,64 +1,68 @@
 body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #F4F6F9;
-      color: #172B4D;
-    }
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    }
-    .tab-active {
-      color: #20A4D6;
-      font-weight: 600;
-    }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #F4F6F9;
+  color: #172B4D;
+}
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+.tab-active {
+  color: #20A4D6;
+  font-weight: 600;
+}
+.fade-in {
+  animation: fadeIn 0.22s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 @page {
-  size: 148mm 185mm;
-  margin: 8mm;
+size: 148mm 185mm;
+margin: 8mm;
 }
 @media print {
-  html, body {
-    height: auto !important;
-    min-height: 0 !important;
-    background: #ffffff !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  #admin-shell, #customer-shell, #toast-container, #global-loading-overlay {
-    display: none !important;
-  }
-  #modal-overlay {
-    position: static !important;
-    display: block !important;
-    background: transparent !important;
-    padding: 0 !important;
-    inset: auto !important;
-  }
-  #modal-box {
-    box-shadow: none !important;
-    border: none !important;
-    max-width: 100% !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-  #modal-box > :first-child,
-  #modal-footer {
-    display: none !important;
-  }
-  #modal-body {
-    padding: 0 !important;
-    overflow: visible !important;
-  }
-  #print-invoice-area {
-    border: none !important;
-    padding: 0 !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
+* {
+-webkit-print-color-adjust: exact !important;
+print-color-adjust: exact !important;
+}
+html, body {
+height: auto !important;
+min-height: 0 !important;
+background: #ffffff !important;
+margin: 0 !important;
+padding: 0 !important;
+}
+#admin-shell, #customer-shell, #toast-container, #global-loading-overlay {
+display: none !important;
+}
+#modal-overlay {
+position: static !important;
+display: block !important;
+background: transparent !important;
+padding: 0 !important;
+inset: auto !important;
+}
+#modal-box {
+box-shadow: none !important;
+border: none !important;
+max-width: 100% !important;
+max-height: none !important;
+overflow: visible !important;
+}
+#modal-box > :first-child,
+#modal-footer {
+display: none !important;
+}
+#modal-body {
+padding: 0 !important;
+overflow: visible !important;
+}
+#print-invoice-area {
+border: none !important;
+padding: 0 !important;
+page-break-inside: avoid !important;
+break-inside: avoid !important;
+}
 }
