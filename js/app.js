@@ -365,7 +365,7 @@ function exitAdminPortal() {
 function renderHomeContent() {
   const grid = document.getElementById('home-services-grid');
   const icons = ['compass', 'edit-3', 'spell-check', 'file-text', 'presentation', 'languages', 'microscope', 'palette'];
-  grid.innerHTML = SERVICES.filter(s => s.active).map((s, idx) => `
+  grid.innerHTML = SERVICES.filter(s => s.active).slice(0, 4).map((s, idx) => `
     <div class="bg-surface/60 hover:bg-white p-5 rounded-[12px] border border-borderbrand hover:border-cyanbrand/50 hover:shadow-card transition flex flex-col justify-between">
       <div>
         <div class="w-9 h-9 rounded-[10px] bg-white border border-borderbrand text-navy flex items-center justify-center mb-3">
@@ -425,30 +425,55 @@ function renderPriceList() {
 
   const grid = document.getElementById('price-services-grid');
   if (!filtered.length) {
-    grid.innerHTML = `<div class="col-span-full bg-white rounded-[12px] border border-borderbrand p-8 text-center text-sm text-slatebrand">Layanan tidak ditemukan untuk pencarian tersebut.</div>`;
+    grid.innerHTML = `<div class="bg-white rounded-[14px] border border-borderbrand p-8 text-center text-sm text-slatebrand">Layanan tidak ditemukan untuk pencarian tersebut.</div>`;
   } else {
-    grid.innerHTML = filtered.map(s => `
-      <div class="bg-white rounded-[12px] border border-borderbrand shadow-card p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cyanbrand-light text-navy">${s.category}</span>
-            <span class="text-xs text-slatebrand inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${s.duration}</span>
-          </div>
-          <h3 class="font-display font-bold text-lg text-navy mt-2">${s.name}</h3>
-          <p class="text-sm text-slatebrand mt-1.5 leading-relaxed">${s.desc}</p>
-        </div>
-        <div class="mt-6 pt-4 border-t border-borderbrand flex items-end justify-between gap-3">
-          <div>
-            <span class="text-[11px] text-slatebrand block">Mulai dari</span>
-            <span class="font-display font-bold text-lg text-navy">${formatIDR(s.basePrice)}</span>
-            <span class="text-xs text-slatebrand"> / ${s.unit}</span>
-          </div>
-          <button type="button" onclick="selectServiceAndOrder('${s.id}')" class="px-4 py-2 rounded-[10px] bg-navy hover:bg-navy-light text-white text-xs font-semibold transition">
-            Pesan Layanan
-          </button>
+    grid.innerHTML = `
+      <div class="bg-white rounded-[14px] border border-borderbrand shadow-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr class="bg-navy text-white text-xs uppercase tracking-wider">
+                <th class="px-5 py-4 font-semibold">Kategori</th>
+                <th class="px-5 py-4 font-semibold">Layanan &amp; Cakupan</th>
+                <th class="px-5 py-4 font-semibold text-center">Estimasi</th>
+                <th class="px-5 py-4 font-semibold text-right">Harga Mulai Dari</th>
+                <th class="px-5 py-4 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borderbrand text-sm">
+              ${filtered.map((s, idx) => `
+                <tr class="${idx % 2 === 1 ? 'bg-surface/40' : 'bg-white'} hover:bg-cyanbrand-light/30 transition">
+                  <td class="px-5 py-4 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyanbrand-light text-navy border border-cyanbrand/20">
+                      ${s.category}
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 align-top">
+                    <div class="font-display font-bold text-navy">${s.name}</div>
+                    <p class="text-xs text-slatebrand mt-1 leading-relaxed max-w-md">${s.desc}</p>
+                  </td>
+                  <td class="px-5 py-4 align-top text-center whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 text-xs font-medium text-slatebrand bg-surface px-2.5 py-1 rounded-lg border border-borderbrand">
+                      <i data-lucide="clock" class="w-3.5 h-3.5 text-cyanbrand"></i> ${s.duration}
+                    </span>
+                  </td>
+                  <td class="px-5 py-4 align-top text-right whitespace-nowrap">
+                    <div class="font-display font-bold text-base text-navy">${formatIDR(s.basePrice)}</div>
+                    <div class="text-[11px] text-slatebrand">/ ${s.unit}</div>
+                  </td>
+                  <td class="px-5 py-4 align-top text-right whitespace-nowrap">
+                    <button type="button" onclick="selectServiceAndOrder('${s.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-navy hover:bg-navy-light text-white text-xs font-semibold shadow-xs transition">
+                      Pesan
+                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>
       </div>
-    `).join('');
+    `;
   }
   lucide.createIcons();
 }
